@@ -49,6 +49,19 @@ local function updateDeltaTime()
 end
 
 -- ===============================================================================
+-- Scenes
+-- ===============================================================================
+-- Global enum of scenes
+SCENES = {
+    -- TODO: remove once real scenes are implemented:
+    placeholder = PlaceholderScene,
+}
+-- Scene Manager
+SCENE_MANAGER = SceneManager()
+-- Load initial scene
+SCENE_MANAGER:loadInitialScene(SCENES.placeholder)
+
+-- ===============================================================================
 -- Game Loop
 -- ===============================================================================
 
