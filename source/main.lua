@@ -20,12 +20,22 @@ local gfx <const> = pd.graphics
 -- ===============================================================================
 -- Debug
 -- ===============================================================================
-DEBUG_MANAGER = DebugManager()
+-- Debug flag names
+local kDebugFlagNames <const> = {}
+
+-- DebugManager object
+DEBUG_MANAGER = DebugManager(kDebugFlagNames)
+
+-- --------------------------------------------------------------------------------
+-- Uncomment to disable all debug flags
+-- --------------------------------------------------------------------------------
+-- DEBUG_MANAGER:disable()
+
 -- --------------------------------------------------------------------------------
 -- General Debug Options
 -- --------------------------------------------------------------------------------
 -- Verbose logging.
-DEBUG_MANAGER:setFlag(DEBUG_FLAGS.verbose)
+DEBUG_MANAGER:setFlag('verbose')
 
 -- ===============================================================================
 -- Delta Time

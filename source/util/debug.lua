@@ -1,49 +1,76 @@
 -- ================================================================================
--- Debug Options
--- ================================================================================
-
--- Names for debug options
-local kDebugOptionNames <const> = {
-    -- General
-    'verbose',
-}
--- Bit masks generated from above options
-local function generateDebugMasks()
-    local masks = {}
-    for i = 1, #kDebugOptionNames do
-        masks[kDebugOptionNames[i]] = 2 ^ (i - 1)
-    end
-    return masks
-end
--- Global constant
-DEBUG_FLAGS = generateDebugMasks()
-
--- ================================================================================
 -- Debug Manager Class
 -- ================================================================================
 class('DebugManager').extends()
 
-function DebugManager:init()
+-- Parameter is an array of strings for debug flag names
+-- Note: 'verbose' flag will always be added, do not define in flagNames
+function DebugManager:init(flagNames)
+    -- Bitmask with all currently set flags
     self.flags = 0
+    -- Whether to enable or disable debug functionality
+    self.enabled = true
+
+    -- Generate mask values for each flag
+    self.debugFlags = self:generateDebugMasks(flagNames)
+end
+
+-- --------------------------------------------------------------------------------
+-- Enable/Disable Debug
+--
+-- If disabled, :isFlagSet() will always return false.
+-- --------------------------------------------------------------------------------
+
+function DebugManager:enable()
+    self.enabled = true
+end
+
+function DebugManager:disable()
+    self.enabled = false
 end
 
 -- --------------------------------------------------------------------------------
 -- Flag Functions
---
--- NOTE: debugFlag should be a power of 2 for the corresponding flag,
--- defined in DEBUG_FLAGS.
 -- --------------------------------------------------------------------------------
 
-function DebugManager:setFlag(debugFlag)
-    self.flags = self.flags | debugFlag
+-- Initialization: Used to build flag mask values from flag names
+function DebugManager:generateDebugMasks(flagNames)
+    -- Always add the verbose flag
+    table.insert(flagNames, 1, 'verbose')
+    -- Assign a power of 2 to each flag
+    local masks = {}
+    for i = 1, #flagNames do
+        masks[flagNames[i]] = 2 ^ (i - 1)
+    end
+    return masks
 end
 
-function DebugManager:unsetFlag(debugFlag)
-    self.flags = self.flags & ~debugFlag
+-- Helper: Check that a flag name is actually a defined flag
+function DebugManager:isValidFlag(flagName)
+    return self.debugFlags[flagName] ~= nil
 end
 
-function DebugManager:isFlagSet(debugFlag)
-    return (self.flags & debugFlag) > 0
+-- Enable a flag
+function DebugManager:setFlag(flagName)
+    if self:isValidFlag(flagName) then
+        self.flags = self.flags | self.debugFlags[flagName]
+    else
+        self:vPrint('DebugManager: attempted to set flag "' .. flagName .. '", but no such flag exists.')
+    end
+end
+
+-- Disable a flag
+function DebugManager:unsetFlag(flagName)
+    if self:isValidFlag(flagName) then
+        self.flags = self.flags & ~self.debugFlags[flagName]
+    else
+        self:vPrint('DebugManager: attempted to unset flag "' .. flagName .. '", but no such flag exists.')
+    end
+end
+
+-- Check if a flag is set
+function DebugManager:isFlagSet(flagName)
+    return self.enabled and self:isValidFlag(flagName) and (self.flags & self.debugFlags[flagName]) > 0
 end
 
 -- --------------------------------------------------------------------------------
@@ -52,7 +79,7 @@ end
 
 -- NOTE: text param should be able to be parsed into a string with tostring().
 function DebugManager:vPrint(text, indentLevel)
-    if not self:isFlagSet(DEBUG_FLAGS.verbose) then
+    if not self:isFlagSet('verbose') then
         return
     end
     local indent = self:getIndentString(indentLevel)
@@ -62,7 +89,7 @@ end
 -- NOTE: dumping tables can freeze things up pretty bad with nested tables.
 -- The default depth for dumping tables is 1 if not specified.
 function DebugManager:vPrintTable(table, indentLevel, maxDepth)
-    if not self:isFlagSet(DEBUG_FLAGS.verbose) then
+    if not self:isFlagSet('verbose') then
         return
     end
     if maxDepth == nil then
