@@ -9,10 +9,16 @@ import 'CoreLibs/object'
 import 'CoreLibs/sprites'
 import 'CoreLibs/timer'
 import 'CoreLibs/ui'
+-- Global variables
+import 'globals'
 -- Toybox-managed libraries
 -- import 'toyboxes'
--- Common utils
-import 'util/__init__'
+-- Core utilities
+import 'util/core/__init__'
+-- Optional utilities (uncomment as needed)
+-- import 'util/data'
+-- import 'util/music'
+-- import 'util/screenshake'
 
 local pd <const> = playdate
 local gfx <const> = pd.graphics
@@ -48,6 +54,19 @@ SCENES = {
 SCENE_MANAGER = SceneManager()
 -- Load initial scene
 SCENE_MANAGER:loadInitialScene(SCENES.placeholder)
+
+-- ===============================================================================
+-- Utility Objects
+-- (Be sure to uncomment imports!)
+-- ===============================================================================
+-- Save/Load Data
+-- DATA_MANAGER = DataManager()
+
+-- Music Manager (Note: Dependent on DATA_MANAGER for prefs)
+-- MUSIC_MANAGER = MusicManager()
+
+-- Screen Shaker
+-- SCREEN_SHAKE = ScreenShake()
 
 -- ===============================================================================
 -- Setup
