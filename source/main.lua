@@ -21,8 +21,9 @@ local gfx <const> = pd.graphics
 -- Debug
 -- ===============================================================================
 -- Debug flag names
-local kDebugFlagNames <const> = {}
-
+local kDebugFlagNames <const> = {
+    -- Define debug flag name strings here
+}
 -- DebugManager object
 DEBUG_MANAGER = DebugManager(kDebugFlagNames)
 
@@ -30,7 +31,6 @@ DEBUG_MANAGER = DebugManager(kDebugFlagNames)
 -- Uncomment to disable all debug flags
 -- --------------------------------------------------------------------------------
 -- DEBUG_MANAGER:disable()
-
 -- --------------------------------------------------------------------------------
 -- General Debug Options
 -- --------------------------------------------------------------------------------
@@ -38,22 +38,10 @@ DEBUG_MANAGER = DebugManager(kDebugFlagNames)
 DEBUG_MANAGER:setFlag('verbose')
 
 -- ===============================================================================
--- Delta Time
--- ===============================================================================
--- Will store time in seconds since the last frame
-DELTA_TIME = 0
-
-local function updateDeltaTime()
-    DELTA_TIME = pd.getElapsedTime()
-    pd.resetElapsedTime()
-end
-
--- ===============================================================================
 -- Scenes
 -- ===============================================================================
 -- Global enum of scenes
 SCENES = {
-    -- TODO: remove once real scenes are implemented:
     placeholder = PlaceholderScene,
 }
 -- Scene Manager
@@ -62,9 +50,17 @@ SCENE_MANAGER = SceneManager()
 SCENE_MANAGER:loadInitialScene(SCENES.placeholder)
 
 -- ===============================================================================
+-- Setup
+-- ===============================================================================
+local function setup()
+    pd.display.setRefreshRate(50)
+end
+
+setup()
+
+-- ===============================================================================
 -- Game Loop
 -- ===============================================================================
-
 function pd.update()
     updateDeltaTime()
     gfx.sprite.update()
